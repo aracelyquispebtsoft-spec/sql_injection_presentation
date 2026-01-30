@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Injection & Sanitización - BTSoft Bootcamp</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="slides-container" id="slidesContainer">
+        <!-- SLIDE 1: INTRO -->
+        <div class="slide slide-1">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+                <span class="bootcamp-tag">Bootcamp de Desarrollo</span>
+            </div>
+            <div class="slide-number">1 / 12</div>
+            <h1>⚠️ SQL Injection & Sanitización</h1>
+            <div class="subtitle">Laravel vs Sequelize: ¿Cómo protegerte?</div>
+            <div style="margin-top: 40px; font-size: 1.2em; opacity: 0.8;">
+                Módulo de Seguridad | BTSoft Academy
+            </div>
+        </div>
+        
+        <!-- SLIDE 2: EL PROBLEMA -->
+        <div class="slide slide-2">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">2 / 12</div>
+            <div class="problem-box">
+                <h2>🚨 El Problema</h2>
+                <p style="font-size: 1.4em; margin-bottom: 20px;">
+                    Concatenar strings en SQL = <strong style="color: #ffe66d;">PELIGRO</strong>
+                </p>
+                
+                <div class="attack-demo">
+                    <div style="color: #ffe66d; margin-bottom: 10px;">Usuario malicioso ingresa:</div>
+                    <div style="color: #e06c75; font-size: 1.3em;">
+                        admin' OR '1'='1
+                    </div>
+                </div>
+                
+                <div class="attack-demo">
+                    <div style="color: #ffe66d; margin-bottom: 10px;">Query resultante:</div>
+                    <div style="color: #98c379;">
+                        SELECT * FROM users WHERE email = '<span style="color: #e06c75;">admin' OR '1'='1</span>'
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; font-size: 1.3em; text-align: center; color: #ffe66d;">
+                    ☠️ <strong>¡Acceso total sin contraseña!</strong>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 3: LARAVEL MALO -->
+        <div class="slide slide-3">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">3 / 12</div>
+            <h2>Laravel + Eloquent</h2>
+            
+            <div class="comparison-container">
+                <div class="code-box bad">
+                    <div class="code-label bad">❌ VULNERABLE</div>
+                    <pre><code><span class="comment">// ❌ Concatenación directa</span>
+<span class="keyword">$email</span> = <span class="keyword">$request</span>-><span class="function">query</span>(<span class="string">'email'</span>);
+
+<span class="keyword">$user</span> = <span class="function">DB::select</span>(
+  <span class="string">"SELECT id, email FROM users 
+   WHERE email = '<span class="danger-text">$email</span>'"</span>
+);
+
+<span class="comment">// 🚨 PELIGRO: inyección SQL</span></code></pre>
+                </div>
+                
+                <div class="code-box good">
+                    <div class="code-label good">✅ SEGURO</div>
+                    <pre><code><span class="comment">// ✅ Eloquent parametriza</span>
+<span class="keyword">$email</span> = <span class="keyword">$request</span>-><span class="function">query</span>(<span class="string">'email'</span>);
+
+<span class="keyword">$user</span> = <span class="function">User::query</span>()
+    -><span class="function">select</span>([<span class="string">'id'</span>, <span class="string">'email'</span>])
+    -><span class="function">where</span>(<span class="string">'email'</span>, <span class="keyword">$email</span>)
+    -><span class="function">first</span>();
+
+<span class="comment">// ✅ Parametrización automática</span></code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 4: LARAVEL RAW QUERY SEGURO -->
+        <div class="slide slide-4">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">4 / 12</div>
+            <h2>Laravel: Raw Query Seguro</h2>
+            
+            <div style="max-width: 1000px;">
+                <div class="code-box good" style="margin: 0;">
+                    <div class="code-label good">✅ Raw SQL con parámetros</div>
+                    <pre><code><span class="comment">// Si necesitas SQL raw, usa placeholders</span>
+<span class="keyword">use</span> <span class="function">Illuminate\Support\Facades\DB</span>;
+
+<span class="keyword">$email</span> = <span class="keyword">$request</span>-><span class="function">query</span>(<span class="string">'email'</span>);
+
+<span class="keyword">$user</span> = <span class="function">DB::select</span>(
+    <span class="string">"SELECT id, email FROM users 
+     WHERE email = ?"</span>,
+    [<span class="keyword">$email</span>]  <span class="comment">// ← Array de parámetros</span>
+);
+
+<span class="comment">// ✅ El signo "?" se reemplaza de forma segura</span></code></pre>
+                </div>
+                
+                <div style="margin-top: 30px; background: rgba(0,0,0,0.3); padding: 25px; border-radius: 12px; font-size: 1.2em;">
+                    💡 <strong>Clave:</strong> Los parámetros se tratan como <span style="color: #28a745;">VALORES</span>, no como <span style="color: #dc3545;">CÓDIGO</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 5: SEQUELIZE MALO -->
+        <div class="slide slide-5">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">5 / 12</div>
+            <h2>Node.js + Sequelize</h2>
+            
+            <div class="comparison-container">
+                <div class="code-box bad">
+                    <div class="code-label bad">❌ VULNERABLE</div>
+                    <pre><code><span class="comment">// ❌ Concatenación con "+"</span>
+<span class="keyword">const</span> email = req.query.email;
+
+<span class="keyword">const</span> [rows] = <span class="keyword">await</span> sequelize.<span class="function">query</span>(
+  <span class="string">"SELECT id, email FROM users 
+   WHERE email = '"</span> + <span class="danger-text">email</span> + <span class="string">"'"</span>
+);
+
+<span class="comment">// 🚨 PELIGRO: inyección SQL</span></code></pre>
+                </div>
+                
+                <div class="code-box good">
+                    <div class="code-label good">✅ SEGURO</div>
+                    <pre><code><span class="comment">// ✅ Sequelize parametriza</span>
+<span class="keyword">const</span> email = req.query.email;
+
+<span class="keyword">const</span> user = <span class="keyword">await</span> User.<span class="function">findOne</span>({
+  attributes: [<span class="string">'id'</span>, <span class="string">'email'</span>],
+  where: { email }
+});
+
+<span class="comment">// ✅ Parametrización automática</span></code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 6: SEQUELIZE RAW QUERY SEGURO -->
+        <div class="slide slide-6">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">6 / 12</div>
+            <h2>Sequelize: Raw Query Seguro</h2>
+            
+            <div style="max-width: 1000px;">
+                <div class="code-box good" style="margin: 0;">
+                    <div class="code-label good">✅ Raw SQL con replacements</div>
+                    <pre><code><span class="comment">// Si necesitas SQL raw, usa replacements</span>
+<span class="keyword">const</span> email = req.query.email;
+
+<span class="keyword">const</span> [rows] = <span class="keyword">await</span> sequelize.<span class="function">query</span>(
+  <span class="string">"SELECT id, email FROM users 
+   WHERE email = :email"</span>,
+  { 
+    replacements: { email }  <span class="comment">// ← Objeto de reemplazos</span>
+  }
+);
+
+<span class="comment">// ✅ ":email" se reemplaza de forma segura</span></code></pre>
+                </div>
+                
+                <div style="margin-top: 30px; background: rgba(0,0,0,0.3); padding: 25px; border-radius: 12px; font-size: 1.2em;">
+                    💡 <strong>Alternativa:</strong> También puedes usar <code style="color: #61afef;">bind</code> en lugar de <code style="color: #61afef;">replacements</code>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 7: COMPARACIÓN -->
+        <div class="slide slide-7">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">7 / 12</div>
+            <h2>Laravel vs Sequelize</h2>
+            
+            <div class="comparison-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aspecto</th>
+                            <th>Laravel / Eloquent</th>
+                            <th>Node.js / Sequelize</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ORM Seguro</strong></td>
+                            <td>✅ <code>where('campo', $val)</code></td>
+                            <td>✅ <code>where: { campo: val }</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Raw Query Seguro</strong></td>
+                            <td>✅ <code>DB::select("... ?", [$val])</code></td>
+                            <td>✅ <code>query("... :val", {replacements})</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Concatenación</strong></td>
+                            <td>❌ <code>"... $val ..."</code></td>
+                            <td>❌ <code>"... " + val</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sintaxis</strong></td>
+                            <td>Fluent API con <code>-></code></td>
+                            <td>Objetos JS con <code>{ }</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px; font-size: 1.3em;">
+                🎯 <strong>Regla de oro:</strong> Usa el ORM, evita concatenar strings
+            </div>
+        </div>
+        
+        <!-- SLIDE 8: SANITIZACIÓN -->
+        <div class="slide slide-8">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">8 / 12</div>
+            <h2>🧹 Sanitización: Más que SQL</h2>
+            
+            <div style="max-width: 1200px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="code-box good" style="border-color: #17a2b8;">
+                        <div class="code-label" style="background: #17a2b8;">✅ Validar con Regex</div>
+                        <pre><code><span class="comment">// Laravel</span>
+<span class="string">'username'</span> => [<span class="string">'regex:/^[a-zA-Z0-9_-]+$/'</span>],
+<span class="string">'slug'</span> => [<span class="string">'regex:/^[a-z0-9-]+$/'</span>],
+
+<span class="comment">// Node.js</span>
+<span class="keyword">const</span> usernameRegex = <span class="string">/^[a-zA-Z0-9_-]+$/</span>;
+<span class="keyword">if</span> (!usernameRegex.<span class="function">test</span>(username)) {
+  <span class="keyword">return</span> res.<span class="function">status</span>(<span class="number">400</span>);
+}</code></pre>
+                    </div>
+                    
+                    <div class="code-box good" style="border-color: #17a2b8;">
+                        <div class="code-label" style="background: #17a2b8;">✅ Validar Tipos</div>
+                        <pre><code><span class="comment">// Laravel</span>
+<span class="string">'age'</span> => [<span class="string">'integer'</span>, <span class="string">'min:0'</span>, <span class="string">'max:120'</span>],
+<span class="string">'email'</span> => [<span class="string">'email:rfc,dns'</span>],
+<span class="string">'status'</span> => [<span class="string">'in:active,inactive'</span>],
+
+<span class="comment">// Node.js</span>
+<span class="keyword">const</span> age = <span class="function">parseInt</span>(req.body.age);
+<span class="keyword">if</span> (<span class="function">isNaN</span>(age) || age < <span class="number">0</span>) {
+  <span class="keyword">return</span> res.<span class="function">status</span>(<span class="number">400</span>);
+}</code></pre>
+                    </div>
+                </div>
+                
+                <div class="code-box good" style="margin-top: 20px; border-color: #ffc107;">
+                    <div class="code-label" style="background: #ffc107; color: #333;">✅ Whitelist de Valores</div>
+                    <pre><code><span class="comment">// Solo permitir valores específicos</span>
+<span class="keyword">$allowedSortColumns</span> = [<span class="string">'name'</span>, <span class="string">'email'</span>, <span class="string">'created_at'</span>];
+<span class="keyword">$sortBy</span> = <span class="function">in_array</span>(<span class="keyword">$input</span>, <span class="keyword">$allowedSortColumns</span>) 
+    ? <span class="keyword">$input</span> 
+    : <span class="string">'created_at'</span>;
+
+<span class="comment">// Enumerar valores permitidos</span>
+<span class="keyword">const</span> allowedRoles = <span class="keyword">new Set</span>([<span class="string">'admin'</span>, <span class="string">'user'</span>, <span class="string">'guest'</span>]);
+<span class="keyword">if</span> (!allowedRoles.<span class="function">has</span>(role)) role = <span class="string">'guest'</span>;</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 9: URLs MALICIOSAS - INTRODUCCIÓN -->
+        <div class="slide slide-9">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">9 / 12</div>
+            <h2>🔗 URLs Maliciosas</h2>
+            
+            <div class="problem-box" style="max-width: 1100px;">
+                <h3 style="font-size: 2em; margin-bottom: 30px;">Dos escenarios distintos:</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+                    <div style="background: rgba(23, 162, 184, 0.3); padding: 25px; border-radius: 12px; border-left: 5px solid #17a2b8;">
+                        <h4 style="font-size: 1.5em; margin-bottom: 15px;">1️⃣ Solo Mostrar Link</h4>
+                        <p style="font-size: 1.1em; line-height: 1.6;">
+                            Guardas la URL y la muestras al usuario
+                        </p>
+                        <div style="margin-top: 15px; color: #ffe66d;">
+                            <strong>Riesgos:</strong> XSS, Phishing, Open Redirect
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(220, 53, 69, 0.3); padding: 25px; border-radius: 12px; border-left: 5px solid #dc3545;">
+                        <h4 style="font-size: 1.5em; margin-bottom: 15px;">2️⃣ Backend Visita URL</h4>
+                        <p style="font-size: 1.1em; line-height: 1.6;">
+                            Tu servidor hace request a esa URL
+                        </p>
+                        <div style="margin-top: 15px; color: #ffe66d;">
+                            <strong>Riesgos:</strong> <span style="font-size: 1.2em;">SSRF</span> (muy grave!)
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="attack-demo" style="margin-top: 30px;">
+                    <div style="color: #ffe66d; margin-bottom: 10px;">Ejemplos de URLs peligrosas:</div>
+                    <div style="color: #e06c75;">
+                        • javascript:alert('XSS')<br>
+                        • http://localhost/admin<br>
+                        • http://169.254.169.254/metadata (AWS)<br>
+                        • file:///etc/passwd
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 10: URLs - ESCENARIO 1 (SOLO MOSTRAR) -->
+        <div class="slide slide-10">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">10 / 12</div>
+            <h2>Escenario 1: Solo Mostrar Link</h2>
+            
+            <div class="comparison-container">
+                <div class="code-box good">
+                    <div class="code-label good">✅ Laravel</div>
+                    <pre><code><span class="comment">// FormRequest validation</span>
+<span class="string">'website'</span> => [
+    <span class="string">'nullable'</span>, 
+    <span class="string">'url'</span>,
+    <span class="keyword">function</span> (<span class="keyword">$attribute</span>, <span class="keyword">$value</span>, <span class="keyword">$fail</span>) {
+        <span class="keyword">$parts</span> = <span class="function">parse_url</span>(<span class="keyword">$value</span>);
+        <span class="keyword">$scheme</span> = <span class="keyword">$parts</span>[<span class="string">'scheme'</span>] ?? <span class="keyword">null</span>;
+        
+        <span class="keyword">if</span> (!<span class="function">in_array</span>(<span class="keyword">$scheme</span>, [<span class="string">'http'</span>, <span class="string">'https'</span>])) {
+            <span class="function">$fail</span>(<span class="string">'Solo http/https'</span>);
+        }
+    }
+],
+
+<span class="comment">// En Blade (frontend)</span>
+&lt;a href=<span class="string">"{{ $url }}"</span> 
+   target=<span class="string">"_blank"</span> 
+   rel=<span class="string">"noopener noreferrer nofollow"</span>&gt;</code></pre>
+                </div>
+                
+                <div class="code-box good">
+                    <div class="code-label good">✅ Node.js</div>
+                    <pre><code><span class="comment">// Middleware validation</span>
+<span class="keyword">function</span> <span class="function">validatePublicUrl</span>(req, res, next) {
+  <span class="keyword">const</span> raw = req.body.website;
+  <span class="keyword">if</span> (!raw) <span class="keyword">return</span> <span class="function">next</span>();
+
+  <span class="keyword">let</span> u;
+  <span class="keyword">try</span> { 
+    u = <span class="keyword">new</span> <span class="function">URL</span>(raw.<span class="function">trim</span>()); 
+  } <span class="keyword">catch</span> { 
+    <span class="keyword">return</span> res.<span class="function">status</span>(<span class="number">400</span>);
+  }
+
+  <span class="keyword">if</span> (![<span class="string">"http:"</span>, <span class="string">"https:"</span>].<span class="function">includes</span>(u.protocol)) {
+    <span class="keyword">return</span> res.<span class="function">status</span>(<span class="number">400</span>);
+  }
+
+  <span class="function">next</span>();
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 11: SSRF - ESCENARIO 2 (BACKEND VISITA URL) -->
+        <div class="slide slide-11">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">11 / 12</div>
+            <h2>⚠️ Escenario 2: SSRF (Backend visita URL)</h2>
+            
+            <div class="comparison-container">
+                <div class="code-box good">
+                    <div class="code-label good">✅ Laravel - Allowlist</div>
+                    <pre><code><span class="comment">// SOLO dominios permitidos</span>
+<span class="string">'resource_url'</span> => [
+    <span class="string">'required'</span>, 
+    <span class="string">'url'</span>,
+    <span class="keyword">function</span> (<span class="keyword">$attribute</span>, <span class="keyword">$value</span>, <span class="keyword">$fail</span>) {
+        <span class="keyword">$host</span> = <span class="function">parse_url</span>(<span class="keyword">$value</span>, PHP_URL_HOST);
+        <span class="keyword">$allowed</span> = [
+            <span class="string">'cdn.tusitio.com'</span>,
+            <span class="string">'imagenes.tusitio.com'</span>
+        ];
+
+        <span class="keyword">if</span> (!<span class="function">in_array</span>(<span class="keyword">$host</span>, <span class="keyword">$allowed</span>)) {
+            <span class="function">$fail</span>(<span class="string">'Dominio no permitido'</span>);
+        }
+    }
+];</code></pre>
+                </div>
+                
+                <div class="code-box good">
+                    <div class="code-label good">✅ Node.js - Allowlist</div>
+                    <pre><code><span class="comment">// Validar antes de hacer fetch</span>
+<span class="keyword">const</span> allowedHosts = <span class="keyword">new Set</span>([
+  <span class="string">'cdn.tusitio.com'</span>,
+  <span class="string">'imagenes.tusitio.com'</span>
+]);
+
+<span class="keyword">let</span> u = <span class="keyword">new</span> <span class="function">URL</span>(resourceUrl);
+
+<span class="keyword">if</span> (!allowedHosts.<span class="function">has</span>(u.hostname)) {
+  <span class="keyword">return</span> res.<span class="function">status</span>(<span class="number">400</span>);
+}
+
+<span class="comment">// Ahora sí, hacer el fetch</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(resourceUrl);</code></pre>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; background: rgba(220, 53, 69, 0.3); padding: 20px; border-radius: 12px; max-width: 1200px;">
+                <strong style="font-size: 1.3em;">🚨 IPs/Hosts a BLOQUEAR en SSRF:</strong>
+                <div style="margin-top: 10px; font-size: 1.1em; line-height: 1.8;">
+                    • localhost, 127.0.0.1, ::1<br>
+                    • 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16<br>
+                    • 169.254.169.254 (metadata AWS/Cloud)
+                </div>
+            </div>
+        </div>
+        
+        <!-- SLIDE 12: RESUMEN FINAL -->
+        <div class="slide slide-12">
+            <div class="bootcamp-branding">
+                <img src="images/rocket.png" alt="Bootcamp">
+                <img src="images/btsoft_logo.png" alt="BTSoft">
+            </div>
+            <div class="slide-number">12 / 12</div>
+            <h2>✅ Resumen: Lo que debes hacer</h2>
+            
+            <div class="checklist">
+                <div class="checklist-item safe">
+                    <div class="icon">✅</div>
+                    <div>Usa <strong>ORM</strong> (Eloquent/Sequelize) con parámetros</div>
+                </div>
+                
+                <div class="checklist-item safe">
+                    <div class="icon">✅</div>
+                    <div><strong>Valida con regex</strong> patrones específicos (username, slug, etc.)</div>
+                </div>
+                
+                <div class="checklist-item safe">
+                    <div class="icon">✅</div>
+                    <div><strong>Whitelist</strong> de valores permitidos (roles, columnas, dominios)</div>
+                </div>
+                
+                <div class="checklist-item safe">
+                    <div class="icon">✅</div>
+                    <div>URLs: Solo <strong>http/https</strong>, allowlist para backend fetch</div>
+                </div>
+                
+                <div class="checklist-item danger">
+                    <div class="icon">❌</div>
+                    <div><strong>NUNCA concatenes</strong> strings en SQL</div>
+                </div>
+                
+                <div class="checklist-item danger">
+                    <div class="icon">❌</div>
+                    <div><strong>NO confíes</strong> en entrada del usuario sin validar</div>
+                </div>
+                
+                <div class="checklist-item danger">
+                    <div class="icon">❌</div>
+                    <div>Cuidado con <strong>SSRF</strong>: bloquea IPs internas y metadata</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; font-size: 1.5em; text-align: center;">
+                🛡️ <strong>Defensa en capas: Validar + Parametrizar + Sanitizar</strong>
+            </div>
+            <div style="margin-top: 20px; font-size: 1.1em; text-align: center; opacity: 0.8;">
+                BTSoft Academy | Bootcamp de Desarrollo Web
+            </div>
+        </div>
+    </div>
+    
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+    </div>
+
+    <script src="js/navigation.js"></script>
+</body>
+</html>

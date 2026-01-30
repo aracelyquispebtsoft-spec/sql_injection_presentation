@@ -1,0 +1,367 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1a1a2e;
+    color: white;
+    overflow: hidden;
+}
+
+.slides-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.slide {
+    min-width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px;
+    position: relative;
+}
+
+.slide-number {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    font-size: 1.2em;
+    opacity: 0.5;
+}
+
+/* Branding */
+.bootcamp-branding {
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 10;
+}
+
+.bootcamp-branding img {
+    height: 110px;
+    width: auto;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+}
+
+.bootcamp-tag {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+    border: 2px solid rgba(255,255,255,0.3);
+}
+
+/* Slide 1 - Intro */
+.slide-1 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.slide-1 h1 {
+    font-size: 4em;
+    margin-bottom: 30px;
+    animation: slideInDown 0.8s;
+}
+
+.slide-1 .subtitle {
+    font-size: 1.8em;
+    opacity: 0.9;
+    animation: slideInUp 0.8s;
+}
+
+/* Slide 2 - El Problema */
+.slide-2 {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.problem-box {
+    background: rgba(0,0,0,0.3);
+    padding: 40px;
+    border-radius: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    max-width: 900px;
+}
+
+.problem-box h2 {
+    font-size: 2.5em;
+    margin-bottom: 30px;
+}
+
+.attack-demo {
+    background: #2d2d2d;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 20px 0;
+    font-family: 'Consolas', monospace;
+    font-size: 1.2em;
+    border-left: 5px solid #f5576c;
+}
+
+/* Slide 3 & 4 - Laravel */
+.slide-3, .slide-4 {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.comparison-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    width: 100%;
+    max-width: 1400px;
+}
+
+.code-box {
+    background: #2d2d2d;
+    padding: 25px;
+    border-radius: 15px;
+    border: 4px solid;
+    position: relative;
+}
+
+.code-box.bad {
+    border-color: #dc3545;
+    animation: pulse-red 2s infinite;
+}
+
+.code-box.good {
+    border-color: #28a745;
+    animation: pulse-green 2s infinite;
+}
+
+@keyframes pulse-red {
+    0%, 100% { box-shadow: 0 0 20px rgba(220, 53, 69, 0.5); }
+    50% { box-shadow: 0 0 40px rgba(220, 53, 69, 0.8); }
+}
+
+@keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
+    50% { box-shadow: 0 0 40px rgba(40, 167, 69, 0.8); }
+}
+
+.code-label {
+    position: absolute;
+    top: -20px;
+    left: 20px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.code-label.bad {
+    background: #dc3545;
+}
+
+.code-label.good {
+    background: #28a745;
+}
+
+.code-box pre {
+    font-size: 0.95em;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #abb2bf;
+}
+
+/* Slide 5 & 6 - Sequelize */
+.slide-5, .slide-6 {
+    background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+}
+
+/* Slide 7 - Comparación */
+.slide-7 {
+    background: linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%);
+}
+
+.comparison-table {
+    width: 100%;
+    max-width: 1200px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.3);
+}
+
+.comparison-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.comparison-table th {
+    background: rgba(0,0,0,0.5);
+    padding: 20px;
+    font-size: 1.3em;
+    text-align: left;
+}
+
+.comparison-table td {
+    padding: 20px;
+    font-size: 1.1em;
+    border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.comparison-table tr:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+/* Slide 8 - Sanitización */
+.slide-8 {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+/* Slide 9 - URLs Intro */
+.slide-9 {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+/* Slide 10 - URLs Escenario 1 */
+.slide-10 {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+/* Slide 11 - SSRF */
+.slide-11 {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* Slide 12 - Resumen */
+.slide-12 {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+/* Checklist */
+.checklist {
+    max-width: 900px;
+    text-align: left;
+}
+
+.checklist-item {
+    background: rgba(0,0,0,0.3);
+    padding: 20px 30px;
+    margin: 15px 0;
+    border-radius: 12px;
+    border-left: 6px solid;
+    font-size: 1.3em;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.checklist-item.safe {
+    border-color: #28a745;
+}
+
+.checklist-item.danger {
+    border-color: #dc3545;
+}
+
+.icon {
+    font-size: 2em;
+}
+
+/* Navigation */
+.nav-buttons {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 1000;
+}
+
+.nav-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.nav-btn:hover {
+    background: rgba(255,255,255,0.4);
+    transform: scale(1.1);
+}
+
+.nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 0.6s;
+    z-index: 1000;
+}
+
+h2 {
+    font-size: 2.8em;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Syntax highlighting */
+.keyword { color: #c678dd; font-weight: bold; }
+.string { color: #98c379; }
+.comment { color: #5c6370; font-style: italic; }
+.function { color: #61afef; }
+.danger-text { color: #e06c75; font-weight: bold; }
+.number { color: #d19a66; }
+
+/* Animations */
+@keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+    .comparison-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .bootcamp-branding {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .bootcamp-branding img {
+        height: 35px;
+    }
+    
+    .bootcamp-tag {
+        font-size: 0.75em;
+    }
+}
